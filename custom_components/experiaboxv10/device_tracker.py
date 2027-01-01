@@ -12,10 +12,18 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import ExperiaBoxV10Coordinator
-from .api import Device
-from .entity import ExperiaBoxV10Entity
+from .entity import ExperiaBoxV10ClientEntity
 
 _LOGGER = logging.getLogger(__name__)
+
+# Device fields exposed as attributes only when the router reports them.
+_OPTIONAL_ATTRIBUTES: tuple[str, ...] = (
+    "wifi_band",
+    "access_point",
+    "access_point_mac",
+    "signal_strength",
+    "authentication_state",
+)
 
 
 async def async_setup_entry(
@@ -31,6 +39,8 @@ async def async_setup_entry(
     @callback
     def async_update_entities() -> None:
         """Add new entities when they are discovered."""
+        if not coordinator.track_devices:
+            return
         new_entities = []
         for device in coordinator.data.devices:
             if device.mac not in tracked:
@@ -49,21 +59,8 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(async_update_entities))
 
 
-class ExperiaBoxV10DeviceScannerEntity(ExperiaBoxV10Entity, ScannerEntity):
+class ExperiaBoxV10DeviceScannerEntity(ExperiaBoxV10ClientEntity, ScannerEntity):
     """Represent a tracked device."""
-
-    def __init__(self, coordinator: ExperiaBoxV10Coordinator, mac: str) -> None:
-        """Initialize the device."""
-        super().__init__(coordinator)
-        self._mac = mac
-
-    @property
-    def _device(self) -> Device | None:
-        """Helper to get device from coordinator."""
-        for device in self.coordinator.data.devices:
-            if device.mac == self._mac:
-                return device
-        return None
 
     @property
     def name(self) -> str | None:
@@ -76,7 +73,7 @@ class ExperiaBoxV10DeviceScannerEntity(ExperiaBoxV10Entity, ScannerEntity):
     @property
     def unique_id(self) -> str:
         """Return a unique ID."""
-        return self._mac
+        return f"{self.router_unique_id}_{self._mac}"
 
     @property
     def is_connected(self) -> bool:
@@ -98,6 +95,15 @@ class ExperiaBoxV10DeviceScannerEntity(ExperiaBoxV10Entity, ScannerEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
         device = self._device
-        if device:
-            return {"ip": device.ip}
-        return {}
+        if not device:
+            return {}
+        attributes: dict[str, Any] = {
+            "ip": device.ip,
+            "ip_assignment": device.ip_assignment,
+            "connection_type": device.connection_type,
+        }
+        for name in _OPTIONAL_ATTRIBUTES:
+            value = getattr(device, name)
+            if value is not None:
+                attributes[name] = value
+        return attributes

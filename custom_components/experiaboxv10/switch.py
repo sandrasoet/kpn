@@ -9,13 +9,13 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import ExperiaBoxV10Api
 from .const import DOMAIN
 from .coordinator import ExperiaBoxV10Coordinator, ExperiaBoxV10Data
-from .entity import ExperiaBoxV10Entity
+from .entity import ExperiaBoxV10ClientEntity, ExperiaBoxV10Entity
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -61,6 +61,27 @@ async def async_setup_entry(
         ExperiaBoxV10Switch(coordinator, description) for description in SWITCH_TYPES
     )
 
+    tracked_switches: set[str] = set()
+
+    @callback
+    def async_update_entities() -> None:
+        """Add new device switches when devices are discovered."""
+        if not coordinator.track_devices:
+            return
+        new_entities = []
+        for device in coordinator.data.devices:
+            if device.mac not in tracked_switches:
+                new_entities.append(
+                    ExperiaBoxV10DeviceInternetAccessSwitch(coordinator, device.mac)
+                )
+                tracked_switches.add(device.mac)
+
+        if new_entities:
+            async_add_entities(new_entities)
+
+    async_update_entities()
+    entry.async_on_unload(coordinator.async_add_listener(async_update_entities))
+
 
 class ExperiaBoxV10Switch(ExperiaBoxV10Entity, SwitchEntity):
     """Represent an ExperiaBox v10 switch."""
@@ -76,7 +97,7 @@ class ExperiaBoxV10Switch(ExperiaBoxV10Entity, SwitchEntity):
         super().__init__(coordinator)
         self.entity_description = description
         self._attr_unique_id = (
-            f"{coordinator.data.router_info.serial_number}_{description.key}"
+            f"{self.router_unique_id}_{description.key}"
         )
 
     @property
@@ -93,3 +114,61 @@ class ExperiaBoxV10Switch(ExperiaBoxV10Entity, SwitchEntity):
         """Turn the switch off."""
         await self.entity_description.turn_off_fn(self.coordinator.api)
         await self.coordinator.async_request_refresh()
+
+
+class ExperiaBoxV10DeviceInternetAccessSwitch(ExperiaBoxV10ClientEntity, SwitchEntity):
+    """Represent an ExperiaBox v10 per-device internet access switch."""
+
+    _attr_icon = "mdi:web"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: ExperiaBoxV10Coordinator, mac: str) -> None:
+        """Initialize the device internet access switch."""
+        super().__init__(coordinator, mac)
+        self._attr_unique_id = f"{self.router_unique_id}_{mac}_internet_access"
+
+    @property
+    def name(self) -> str:
+        """Return the name of the switch."""
+        device = self._device
+        device_name = device.name if device and device.name else self._mac
+        return f"{device_name} Internet Access"
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return true if internet access is allowed, None if unknown."""
+        schedules = self.coordinator.data.parental_schedules
+        if schedules is None:
+            return None
+        sched = schedules.get(self._mac.upper())
+        if sched is not None:
+            return not sched.blocked
+        return True
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the state attributes."""
+        schedules = self.coordinator.data.parental_schedules
+        if schedules is None:
+            return {"mac": self._mac, "scheduled": None}
+        sched = schedules.get(self._mac.upper())
+        if sched is not None:
+            return {
+                "mac": self._mac,
+                "scheduled": sched.scheduled,
+                "override": sched.override,
+                "value": sched.value,
+                "rules": sched.rules,
+            }
+        return {"mac": self._mac, "scheduled": False}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable internet access."""
+        await self.coordinator.api.set_parental_control(self._mac, block=False)
+        await self.coordinator.async_request_refresh()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Block internet access."""
+        await self.coordinator.api.set_parental_control(self._mac, block=True)
+        await self.coordinator.async_request_refresh()
+

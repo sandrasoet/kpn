@@ -1,5 +1,114 @@
 # Changelog
 
+## [3.7.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.6.0...v3.7.0) (2026-12-27)
+
+
+### Features
+
+* **device_tracker:** expose access point, signal strength and authentication state ([#26](https://github.com/adrighem/ha-kpn-experia-v10/issues/26)) ([b6f6ba3](https://github.com/adrighem/ha-kpn-experia-v10/commit/b6f6ba33660fd92f07c7fd8524511c6cad17363c)), closes [#24](https://github.com/adrighem/ha-kpn-experia-v10/issues/24)
+
+## [3.6.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.5.0...v3.6.0) (2026-12-26)
+
+
+### Features
+
+* **device_tracker:** recognise Wi-Fi clients behind KPN access points and expose `wifi_band` ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+
+
+### Bug Fixes
+
+* **device_tracker:** apply the wired filter after merging duplicate records, so a second record cannot bypass it ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* **device_tracker:** keep the previous device list when the router answers only part of a device query ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* **device_tracker:** since 3.5.0 clients behind access points of another brand read `ethernet`, enable "track wired devices" to keep tracking them ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* keep the router login on errors unrelated to authentication, and never discard a login that was just renewed ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* mark entities unavailable when the router is unreachable for more than three polls ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* stop the optional DHCP reservation lookup from resetting the login or delaying device discovery ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890))
+* **switch:** report parental control as unknown until schedules were fetched, and do not replace a schedule when its lookup fails ([e9f4dee](https://github.com/adrighem/ha-kpn-experia-v10/commit/e9f4deea98a0880abe682a3d6f893dac027ba890)), closes [#21](https://github.com/adrighem/ha-kpn-experia-v10/issues/21)
+
+## [3.5.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.4.0...v3.5.0) (2026-12-04)
+
+
+### Features
+
+* expose device IP assignment and connection type ([#18](https://github.com/adrighem/ha-kpn-experia-v10/issues/18)) ([df529d4](https://github.com/adrighem/ha-kpn-experia-v10/commit/df529d4f75bcc14faebca4852fa70f7fc8df919d)) ([@Rob801801](https://github.com/Rob801801)), closes [#16](https://github.com/adrighem/ha-kpn-experia-v10/issues/16)
+
+## [3.4.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.3.0...v3.4.0) (2026-11-29)
+
+
+### Features
+
+* **changelog:** link merged pull requests in release notes ([8b2e974](https://github.com/adrighem/ha-kpn-experia-v10/commit/8b2e97459900ad284da9c32a6997cd7c1e402e85))
+
+
+### Bug Fixes
+
+* **changelog:** keep component names in release notes ([1822ef5](https://github.com/adrighem/ha-kpn-experia-v10/commit/1822ef52386d1049239c97abf14a2459e0b10d3a))
+
+## [3.3.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.5...v3.3.0) (2026-10-25)
+
+
+### Features
+
+* support parental control and configurable device tracking ([5bd3019](https://github.com/adrighem/ha-kpn-experia-v10/commit/5bd3019806fc163811a5223c3e3f78821e0690c2))
+
+## [3.2.5](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.4...v3.2.5) (2026-07-05)
+
+
+### Bug Fixes
+
+* preserve transient reconnect counters ([a978b66](https://github.com/adrighem/ha-kpn-experia-v10/commit/a978b667f0d962fdac8e279e8dd456b4239c8a46)), closes [#11](https://github.com/adrighem/ha-kpn-experia-v10/issues/11)
+* proactively renew router context ([04762c4](https://github.com/adrighem/ha-kpn-experia-v10/commit/04762c49cb94281e83f9c331160ccd0c01731cb3)), closes [#11](https://github.com/adrighem/ha-kpn-experia-v10/issues/11)
+
+## [3.2.4](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.3...v3.2.4) (2026-07-05)
+
+
+### Bug Fixes
+
+* renew router session after timeout ([1148e94](https://github.com/adrighem/ha-kpn-experia-v10/commit/1148e949fed136da3873b49c332a7da9b195a6a4)), closes [#11](https://github.com/adrighem/ha-kpn-experia-v10/issues/11)
+* use NMC.Guest for guest wifi ([72d1c48](https://github.com/adrighem/ha-kpn-experia-v10/commit/72d1c4842c1824d6a858f297b889cb136c1d3047))
+
+## [3.2.3](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.2...v3.2.3) (2026-06-28)
+
+
+### Bug Fixes
+
+* suppress device permission warning spam ([7ba1112](https://github.com/adrighem/ha-kpn-experia-v10/commit/7ba111282bf28fb9efbcc1b2d92aedb619f891e6)), closes [#8](https://github.com/adrighem/ha-kpn-experia-v10/issues/8)
+
+## [3.2.2](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.1...v3.2.2) (2026-06-28)
+
+
+### Bug Fixes
+
+* suppress optional endpoint permission warnings ([7dbed68](https://github.com/adrighem/ha-kpn-experia-v10/commit/7dbed683dfa5dfc99b7924d6305b5e76c5114226)), closes [#8](https://github.com/adrighem/ha-kpn-experia-v10/issues/8)
+
+## [3.2.1](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.2.0...v3.2.1) (2026-06-11)
+
+
+### Bug Fixes
+
+* harden router session handling ([3a15507](https://github.com/adrighem/ha-kpn-experia-v10/commit/3a15507d09b65163aaee08c5387690371850de08))
+* harden router session handling ([771d9b2](https://github.com/adrighem/ha-kpn-experia-v10/commit/771d9b29775dbabd680a9b9f9801872688c20212))
+
+## [3.2.0](https://github.com/adrighem/ha-kpn-experia-v10/compare/v3.1.1...v3.2.0) (2026-06-10)
+
+
+### Features
+
+* add global wifi on/off switch ([1eee7b2](https://github.com/adrighem/ha-kpn-experia-v10/commit/1eee7b254d598234fd11384c2663ab444067d572))
+
+
+### Bug Fixes
+
+* **coordinator:** resolve syntax error causing hassfest failure ([5cce72f](https://github.com/adrighem/ha-kpn-experia-v10/commit/5cce72fceb25d4f037b8cc8241ee64e03359e8b4))
+* handle 196618 error when wifi radio is disabled ([2cf5b49](https://github.com/adrighem/ha-kpn-experia-v10/commit/2cf5b49100ae1fa8357d3b570eeb4f7b9a77e009))
+* handle 196618 error when wifi radio is disabled ([3cb6901](https://github.com/adrighem/ha-kpn-experia-v10/commit/3cb69011567aceaf12c53e0f8e37bdc0ebccc1df)), closes [#4](https://github.com/adrighem/ha-kpn-experia-v10/issues/4)
+* handle 196618 error when wifi radio is disabled ([f8e0208](https://github.com/adrighem/ha-kpn-experia-v10/commit/f8e020890cb5e7ad7bb26bcfba27cc5f39c4e6c6)), closes [#4](https://github.com/adrighem/ha-kpn-experia-v10/issues/4)
+* handle 196618 error when wifi radio is disabled ([f453436](https://github.com/adrighem/ha-kpn-experia-v10/commit/f45343665293e458e94b4e0b9869a03ae8866ab8)), closes [#4](https://github.com/adrighem/ha-kpn-experia-v10/issues/4)
+* **hassfest:** resolve validation failures and logic errors ([85c104f](https://github.com/adrighem/ha-kpn-experia-v10/commit/85c104ffcaefe2e15678efd71a83f80f24093423))
+* **manifest:** remove invalid homeassistant key ([15850cc](https://github.com/adrighem/ha-kpn-experia-v10/commit/15850cc7e91e5a5229f226a52498add4b7eeb52a))
+* move branding assets to brand/ folder for HACS validation ([f35fe82](https://github.com/adrighem/ha-kpn-experia-v10/commit/f35fe82a7d7e1e94e440dbd30cb096cb1cf0317e))
+* update repository URL to ha-kpn-experia-v10 to pass HACS validation ([a538234](https://github.com/adrighem/ha-kpn-experia-v10/commit/a5382345c150199470d0846a22194f815511f923))
+
 ## [3.1.1](https://github.com/adrighem/kpn-experia-v10-integration/compare/v3.1.0...v3.1.1) (2026-05-10)
 
 

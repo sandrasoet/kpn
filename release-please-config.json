@@ -1,4 +1,15 @@
 {
+  "include-component-name": true,
+  "include-commit-authors": true,
+  "changelog-notes": {
+    "external-links": [
+      {
+        "regex": "Merge pull request #([0-9]+) from ([\\w\\-.]+)",
+        "replace": "https://github.com/adrighem/ha-kpn-experia-v10/pull/$1",
+        "title": "Pull Request #${match[1]} (from ${match[2]})"
+      }
+    ]
+  },
   "packages": {
     ".": {
       "release-type": "simple",

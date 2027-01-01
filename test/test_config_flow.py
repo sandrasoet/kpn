@@ -1,7 +1,10 @@
 """Test the ExperiaBox v10 config flow."""
 from unittest.mock import MagicMock, patch
 import pytest
-from custom_components.experiaboxv10.config_flow import ConfigFlow as ExperiaConfigFlow
+from custom_components.experiaboxv10.config_flow import (
+    ConfigFlow as ExperiaConfigFlow,
+    OptionsFlowHandler,
+)
 
 class MockConfigFlowBase:
     def __init__(self):
@@ -40,6 +43,12 @@ async def test_show_form(flow):
     assert result["type"] == "form"
     assert result["step_id"] == "user"
 
+def test_options_flow_factory_does_not_pass_config_entry():
+    """Test options flow factory works with modern Home Assistant."""
+    handler = ExperiaConfigFlow.async_get_options_flow(MagicMock())
+
+    assert isinstance(handler, OptionsFlowHandler)
+
 @pytest.mark.asyncio
 async def test_successful_flow(flow):
     """Test a successful config flow."""
@@ -47,6 +56,7 @@ async def test_successful_flow(flow):
         "host": "192.168.2.254",
         "username": "admin",
         "password": "password",
+        "track_devices": True,
         "track_wired_devices": True,
     }
 
@@ -63,7 +73,7 @@ async def test_successful_flow(flow):
         "username": "admin",
         "password": "password",
     }
-    assert result["options"] == {"track_wired_devices": True}
+    assert result["options"] == {"track_devices": True, "track_wired_devices": True}
 
 @pytest.mark.asyncio
 async def test_failed_flow(flow):
